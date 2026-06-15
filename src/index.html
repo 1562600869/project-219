@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三栏 Flexbox 布局 · 使用文档</title>
+
+<!-- 被讲解的真实布局样式（决定三栏的 flex 行为） -->
+<link rel="stylesheet" href="layout.css">
+
+<style>
+  /* =================================================================
+     以下样式仅用于“本文档页面的排版”与“演示区的配色”，
+     不属于三栏布局本身。布局逻辑全部在 layout.css 中。
+     ================================================================= */
+
+  :root {
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #4f46e5;
+    --code-bg: #1e293b;
+    --code-ink: #e2e8f0;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.7;
+    background: #f8fafc;
+  }
+
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  header.doc-head {
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 20px;
+    margin-bottom: 32px;
+  }
+  header.doc-head h1 { margin: 0 0 8px; font-size: 30px; }
+  header.doc-head p  { margin: 0; color: var(--muted); }
+
+  h2 {
+    margin: 44px 0 14px;
+    font-size: 22px;
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+  }
+  h3 { margin: 26px 0 10px; font-size: 17px; }
+
+  p, li { font-size: 15px; }
+  code {
+    font-family: "SF Mono", "JetBrains Mono", Consolas, Menlo, monospace;
+    font-size: 13px;
+    background: #eef2ff;
+    color: #3730a3;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  pre {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    padding: 18px 20px;
+    border-radius: 10px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: 13px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { background: #f1f5f9; font-weight: 700; }
+  tr:last-child td { border-bottom: none; }
+  td code, th code { white-space: nowrap; }
+
+  .note {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  .note strong { color: #b45309; }
+
+  /* ---------- 实时演示：断点指示器（纯 CSS，随媒体查询切换） ---------- */
+  .demo-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.06);
+  }
+  .bp-bar {
+    font-size: 14px;
+    margin-bottom: 14px;
+    color: var(--muted);
+  }
+  .bp { display: none; font-weight: 700; color: var(--accent); }
+  .bp--desktop { display: inline; }            /* 默认：桌面 */
+  @media (max-width: 1023.98px) {
+    .bp--desktop { display: none; }
+    .bp--tablet  { display: inline; }
+  }
+  @media (max-width: 767.98px) {
+    .bp--tablet  { display: none; }
+    .bp--mobile  { display: inline; }
+  }
+
+  /* ---------- 实时演示：三栏的“皮肤”（配色/内边距，非布局逻辑） ---------- */
+  .demo .layout__nav,
+  .demo .layout__content,
+  .demo .layout__panel {
+    min-height: 130px;
+    padding: 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    border: 1px solid;
+  }
+  .demo .layout__nav     { background: #e0e7ff; border-color: #6366f1; }
+  .demo .layout__content { background: #dcfce7; border-color: #16a34a; }
+  .demo .layout__panel   { background: #fef3c7; border-color: #d97706; }
+  .demo .role { display: block; font-weight: 700; margin-bottom: 6px; }
+  .demo .layout__nav code,
+  .demo .layout__content code,
+  .demo .layout__panel code {
+    background: rgba(255,255,255,.7);
+    color: var(--ink);
+  }
+
+  footer.doc-foot {
+    margin-top: 56px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+  <header class="doc-head">
+    <h1>三栏 Flexbox 布局 · 使用文档</h1>
+    <p>左侧导航（nav） · 中间内容（content） · 右侧面板（panel） —— 讲解 flex 属性分配与响应式断点</p>
+  </header>
+
+  <!-- ============================= 实时演示 ============================= -->
+  <h2>1. 实时演示</h2>
+  <p>下面是一个真实运行的三栏布局。<strong>请拖动改变浏览器窗口宽度</strong>（或用开发者工具的设备/响应式模式），观察布局如何在断点处重排：</p>
+
+  <div class="demo-card">
+    <div class="bp-bar">
+      当前断点：
+      <span class="bp bp--desktop">桌面（≥ 1024px）— 横向三栏</span>
+      <span class="bp bp--tablet">平板（768–1023px）— 面板换到第二行</span>
+      <span class="bp bp--mobile">手机（&lt; 768px）— 纵向堆叠</span>
+    </div>
+
+    <div class="demo">
+      <div class="layout">
+        <nav class="layout__nav">
+          <span class="role">左侧导航</span>
+          <code>flex: 0 0 220px</code>
+        </nav>
+        <main class="layout__content">
+          <span class="role">中间内容</span>
+          <code>flex: 1 1 auto</code>
+          <p style="margin:8px 0 0;font-size:13px;">弹性主体，自动占据剩余空间。</p>
+        </main>
+        <aside class="layout__panel">
+          <span class="role">右侧面板</span>
+          <code>flex: 0 0 300px</code>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================= 概述 ============================= -->
+  <h2>2. 概述</h2>
+  <p>本布局用一个 flex 容器承载三个子项，通过为每个子项分配不同的 <code>flex</code> 简写值，实现“两侧定宽、中间自适应”的经典三栏结构，并在不同屏幕宽度下通过媒体查询自动重排。</p>
+  <p>共两个文件，需放在同一目录：</p>
+  <ul>
+    <li><code>index.html</code> —— 本说明文档（含实时演示）。</li>
+    <li><code>layout.css</code> —— 被讲解的真实布局样式，可直接复制到你的项目中。</li>
+  </ul>
+
+  <!-- ============================= HTML 结构 ============================= -->
+  <h2>3. HTML 结构</h2>
+  <p>容器使用语义化标签，三个子项分别承担导航、内容、附属信息的角色：</p>
+  <pre><code>&lt;div class="layout"&gt;
+  &lt;nav   class="layout__nav"&gt;左侧导航&lt;/nav&gt;
+  &lt;main  class="layout__content"&gt;中间内容&lt;/main&gt;
+  &lt;aside class="layout__panel"&gt;右侧面板&lt;/aside&gt;
+&lt;/div&gt;</code></pre>
+
+  <!-- ============================= 容器设置 ============================= -->
+  <h2>4. 容器设置</h2>
+  <p>容器只需开启 flex 即可。<code>gap</code> 负责子项间距，<code>flex-direction: row</code> 是默认值（显式写出以表明意图）：</p>
+  <pre><code>.layout {
+  display: flex;          /* 开启 flexbox */
+  flex-direction: row;    /* 主轴横向（默认值） */
+  gap: 16px;              /* 子项间距，干净且不影响首尾 */
+  align-items: stretch;   /* 三栏等高（默认值） */
+}</code></pre>
+
+  <!-- ============================= flex 简写 ============================= -->
+  <h2>5. 理解 flex 简写</h2>
+  <p><code>flex</code> 是三个属性的简写：<code>flex: &lt;flex-grow&gt; &lt;flex-shrink&gt; &lt;flex-basis&gt;</code></p>
+  <ul>
+    <li><strong>flex-grow</strong>：有剩余空间时，按比例<em>放大</em>的权重（0 = 不放大）。</li>
+    <li><strong>flex-shrink</strong>：空间不足时，按比例<em>缩小</em>的权重（0 = 不缩小）。</li>
+    <li><strong>flex-basis</strong>：分配多余空间<em>之前</em>，子项在主轴上的初始尺寸。</li>
+  </ul>
+  <table>
+    <thead>
+      <tr><th>常见写法</th><th>等价于</th><th>含义</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>flex: 1</code></td><td><code>1 1 0%</code></td><td>忽略内容大小，等比瓜分全部空间</td></tr>
+      <tr><td><code>flex: auto</code></td><td><code>1 1 auto</code></td><td>先按内容大小，再瓜分剩余空间</td></tr>
+      <tr><td><code>flex: none</code></td><td><code>0 0 auto</code></td><td>完全不伸缩，按内容定宽</td></tr>
+      <tr><td><code>flex: 0 0 220px</code></td><td><code>0 0 220px</code></td><td>锁定为固定的 220px</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ============================= flex 属性分配 ============================= -->
+  <h2>6. flex 属性分配</h2>
+  <p>三栏布局的核心在于给每个子项分配合适的 <code>flex</code> 值：两侧固定、中间弹性。</p>
+  <pre><code>.layout__nav     { flex: 0 0 220px; }              /* 固定 220px */
+.layout__content { flex: 1 1 auto; min-width: 0; } /* 弹性填充剩余空间 */
+.layout__panel   { flex: 0 0 300px; }              /* 固定 300px */</code></pre>
+
+  <table>
+    <thead>
+      <tr><th>子项</th><th>flex 值</th><th>grow</th><th>shrink</th><th>basis</th><th>行为说明</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>左侧导航 <code>.layout__nav</code></td>
+        <td><code>0 0 220px</code></td>
+        <td>0</td><td>0</td><td>220px</td>
+        <td>宽度恒为 220px，不随容器伸缩</td>
+      </tr>
+      <tr>
+        <td>中间内容 <code>.layout__content</code></td>
+        <td><code>1 1 auto</code></td>
+        <td>1</td><td>1</td><td>auto</td>
+        <td>吃掉两侧之外的全部剩余空间；配合 <code>min-width:0</code> 可在拥挤时收缩</td>
+      </tr>
+      <tr>
+        <td>右侧面板 <code>.layout__panel</code></td>
+        <td><code>0 0 300px</code></td>
+        <td>0</td><td>0</td><td>300px</td>
+        <td>宽度恒为 300px，不随容器伸缩</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="note">
+    <strong>为什么只有中间是 grow=1？</strong> 只有它的 <code>flex-grow</code> 大于 0，所以容器里的剩余空间会全部分给它；两侧的 grow/shrink 都是 0，因此始终保持各自的固定宽度。
+  </div>
+
+  <!-- ============================= 响应式断点 ============================= -->
+  <h2>7. 响应式断点</h2>
+  <p>采用<strong>桌面优先</strong>策略：上面的规则是默认（桌面）样式，再用 <code>max-width</code> 媒体查询逐级覆盖更小的屏幕。</p>
+
+  <table>
+    <thead>
+      <tr><th>断点</th><th>视口宽度</th><th>布局方式</th><th>导航</th><th>内容</th><th>面板</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>桌面</td><td><code>≥ 1024px</code></td><td>横向三栏</td>
+        <td><code>0 0 220px</code></td><td><code>1 1 auto</code></td><td><code>0 0 300px</code></td>
+      </tr>
+      <tr>
+        <td>平板</td><td><code>768–1023px</code></td><td>换行，分两行</td>
+        <td><code>0 0 200px</code></td><td><code>1 1 auto</code></td><td><code>1 1 100%</code>（独占第二行）</td>
+      </tr>
+      <tr>
+        <td>手机</td><td><code>&lt; 768px</code></td><td>纵向堆叠</td>
+        <td>整行宽</td><td>整行宽（<code>order</code> 提前）</td><td>整行宽</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>平板断点（768px ≤ 宽度 &lt; 1024px）</h3>
+  <p>开启换行，并让面板的 <code>flex-basis</code> 变为 <code>100%</code>，从而被“挤”到第二行并独占整行：</p>
+  <pre><code>@media (max-width: 1023.98px) {
+  .layout         { flex-wrap: wrap; }   /* 允许换行 */
+  .layout__nav    { flex: 0 0 200px; }   /* 导航略微收窄 */
+  .layout__content{ flex: 1 1 auto; }    /* 与导航并排占满第一行 */
+  .layout__panel  { flex: 1 1 100%; }    /* basis 100% → 换到第二行 */
+}</code></pre>
+
+  <h3>手机断点（宽度 &lt; 768px）</h3>
+  <p>主轴改为纵向，三栏自上而下堆叠；再用 <code>order</code> 把“内容”提到最前（移动端最重要信息优先）：</p>
+  <pre><code>@media (max-width: 767.98px) {
+  .layout { flex-direction: column; }    /* 纵向堆叠 */
+  .layout__nav,
+  .layout__content,
+  .layout__panel { flex: 1 1 auto; }     /* 每项占满整行 */
+
+  .layout__content { order: 1; }         /* 内容排第一 */
+  .layout__nav     { order: 2; }
+  .layout__panel   { order: 3; }
+}</code></pre>
+  <div class="note">
+    <strong>断点取 .98 的小数？</strong> 例如 <code>1023.98px</code> 是为了避开与下一个 <code>1024px</code> 断点重叠，防止在临界宽度上两条规则同时命中。
+  </div>
+
+  <!-- ============================= 关键技巧 ============================= -->
+  <h2>8. 关键技巧与易错点</h2>
+  <ul>
+    <li><strong><code>min-width: 0</code></strong>：flex item 的 <code>min-width</code> 默认是 <code>auto</code>，会阻止其收缩到比内容更窄，常导致溢出或把两侧挤变形。给中间内容加 <code>min-width: 0</code> 即可放行。</li>
+    <li><strong><code>flex-basis</code> 优先于 <code>width</code></strong>：在主轴方向上，<code>flex-basis</code> 会覆盖 <code>width</code>。设定固定宽度时，优先用 <code>flex: 0 0 220px</code> 而非 <code>width: 220px</code>。</li>
+    <li><strong><code>gap</code> 取代 margin</strong>：用容器的 <code>gap</code> 设置子项间距，无需处理首尾多余的外边距。</li>
+    <li><strong><code>order</code> 只改视觉顺序</strong>：它不改变 DOM 源码顺序，因此 Tab 键焦点与屏幕阅读器仍按 HTML 顺序——重排时注意无障碍体验。</li>
+    <li><strong>“换行独占一行”套路</strong>：<code>flex-wrap: wrap</code> + 某子项 <code>flex-basis: 100%</code>，是把某一栏挤到下一行整行显示的常用手法。</li>
+  </ul>
+
+  <!-- ============================= 如何运行 ============================= -->
+  <h2>9. 如何运行</h2>
+  <ol>
+    <li>确保 <code>index.html</code> 与 <code>layout.css</code> 位于同一目录（即本 <code>src/</code> 目录）。</li>
+    <li>用任意现代浏览器直接打开 <code>index.html</code>（双击即可，无需服务器或构建步骤）。</li>
+    <li>拖动改变窗口宽度，或在开发者工具中切换设备/响应式模式，即可看到三栏在桌面 / 平板 / 手机断点之间自动重排。</li>
+  </ol>
+
+  <footer class="doc-foot">
+    三栏 Flexbox 布局使用文档 · 纯 HTML/CSS，无需依赖。布局逻辑见 <code>layout.css</code>。
+  </footer>
+
+</div>
+</body>
+</html>
